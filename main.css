@@ -1,0 +1,18 @@
+﻿<?php
+require_once __DIR__ . "/../database/connection.php";
+
+header('Content-Type: application/json');
+
+$query = isset($_GET['q']) ? trim($_GET['q']) : '';
+
+if (empty($query)) {
+    echo json_encode([]);
+    exit;
+}
+
+$searchTerm = "%" . $query . "%";
+$stmt = $conn->prepare("SELECT idauto, Naam, Type, Transmission, Capacity, `Engine (liter)`, `Prijs/dag` FROM `auto's` WHERE Naam LIKE ? ORDER BY Naam LIMIT 6");
+$stmt->execute([$searchTerm]);
+$cars = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+echo json_encode($cars);
